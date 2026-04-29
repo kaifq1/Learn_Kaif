@@ -1,0 +1,2011 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Learn Something Today — Kaif Qureshi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #080808;
+    --surface: #111111;
+    --surface2: #1a1a1a;
+    --border: #222222;
+    --accent: #f0c040;
+    --accent2: #e8a020;
+    --text: #f0ede8;
+    --muted: #888;
+    --green: #4ade80;
+    --red: #f87171;
+    --blue: #60a5fa;
+    --purple: #c084fc;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ===== SITE NAV ===== */
+  #site-nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 999;
+    background: rgba(8,8,8,0.85);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 28px;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .nav-logo {
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--text);
+    text-decoration: none;
+    letter-spacing: 0.5px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .nav-logo-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+    display: inline-block;
+  }
+
+  .nav-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .nav-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: #444;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .nav-home-btn {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 7px 16px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 1px;
+    border-radius: 2px;
+    text-decoration: none;
+    transition: all 0.2s ease;
+    cursor: pointer;
+  }
+
+  .nav-home-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .nav-home-btn svg {
+    width: 12px;
+    height: 12px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    flex-shrink: 0;
+  }
+
+  /* ===== LOBBY ===== */
+  #lobby {
+    min-height: 100vh;
+    padding-top: 52px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 80px 20px 40px;
+    position: relative;
+  }
+
+  .grid-bg {
+    position: fixed;
+    inset: 0;
+    background-image: 
+      linear-gradient(rgba(240,192,64,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(240,192,64,0.03) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none;
+  }
+
+  .lobby-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 24px;
+    opacity: 0;
+    animation: fadeUp 0.6s ease forwards 0.2s;
+  }
+
+  .lobby-title {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(36px, 7vw, 80px);
+    font-weight: 800;
+    line-height: 1;
+    text-align: center;
+    margin-bottom: 16px;
+    opacity: 0;
+    animation: fadeUp 0.6s ease forwards 0.4s;
+  }
+
+  .lobby-title em {
+    font-style: normal;
+    color: var(--accent);
+  }
+
+  .lobby-sub {
+    font-size: 16px;
+    color: var(--muted);
+    text-align: center;
+    max-width: 520px;
+    line-height: 1.6;
+    margin-bottom: 60px;
+    opacity: 0;
+    animation: fadeUp 0.6s ease forwards 0.6s;
+  }
+
+  .lobby-sub strong { color: var(--text); }
+
+  .games-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 16px;
+    max-width: 1100px;
+    width: 100%;
+    opacity: 0;
+    animation: fadeUp 0.6s ease forwards 0.8s;
+  }
+
+  .game-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 28px 24px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .game-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.3s ease;
+  }
+
+  .game-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-4px);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+  }
+
+  .game-card:hover::before { transform: scaleX(1); }
+
+  .card-emoji {
+    font-size: 36px;
+    margin-bottom: 16px;
+    display: block;
+  }
+
+  .card-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--accent);
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+  }
+
+  .card-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+  .card-desc {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.5;
+    margin-bottom: 16px;
+  }
+
+  .card-meta {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+
+  .card-time {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .card-level {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    padding: 3px 8px;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    color: var(--muted);
+  }
+
+  .play-btn {
+    margin-left: auto;
+    background: var(--accent);
+    color: #000;
+    border: none;
+    padding: 6px 16px;
+    font-family: 'Syne', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    border-radius: 2px;
+    cursor: pointer;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    transition: all 0.2s;
+  }
+
+  .play-btn:hover { background: var(--accent2); }
+
+  .lobby-footer {
+    margin-top: 60px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: #444;
+    text-align: center;
+    opacity: 0;
+    animation: fadeUp 0.6s ease forwards 1s;
+  }
+
+  .lobby-footer a {
+    color: var(--accent);
+    text-decoration: none;
+  }
+
+  /* ===== GAME SHELL ===== */
+  #game-shell {
+    display: none;
+    min-height: 100vh;
+    flex-direction: column;
+  }
+
+  #game-shell.active { display: flex; }
+
+  .game-header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 28px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    position: sticky;
+    top: 52px;
+    z-index: 100;
+  }
+
+  .back-btn {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 8px 16px;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    cursor: pointer;
+    border-radius: 2px;
+    transition: all 0.2s;
+    letter-spacing: 1px;
+  }
+
+  .back-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .game-header-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    flex: 1;
+  }
+
+  .game-timer {
+    font-family: 'DM Mono', monospace;
+    font-size: 14px;
+    color: var(--accent);
+    background: rgba(240,192,64,0.1);
+    padding: 6px 14px;
+    border-radius: 2px;
+    border: 1px solid rgba(240,192,64,0.2);
+  }
+
+  .game-score {
+    font-family: 'DM Mono', monospace;
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  #game-content {
+    flex: 1;
+    padding: 40px 20px;
+    max-width: 900px;
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  /* ===== SHARED GAME STYLES ===== */
+  .game-scene {
+    display: none;
+  }
+
+  .game-scene.active { display: block; }
+
+  .scene-title {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(22px, 4vw, 36px);
+    font-weight: 800;
+    margin-bottom: 8px;
+  }
+
+  .scene-sub {
+    font-size: 14px;
+    color: var(--muted);
+    margin-bottom: 32px;
+    line-height: 1.5;
+  }
+
+  .scene-sub span { color: var(--accent); }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #000;
+    border: none;
+    padding: 14px 32px;
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    border-radius: 3px;
+    cursor: pointer;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    transition: all 0.2s;
+    display: inline-block;
+  }
+
+  .btn-primary:hover { background: var(--accent2); transform: translateY(-2px); }
+
+  .btn-outline {
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 12px 28px;
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    border-radius: 3px;
+    cursor: pointer;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    transition: all 0.2s;
+    display: inline-block;
+  }
+
+  .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+
+  .progress-bar {
+    background: var(--border);
+    height: 3px;
+    border-radius: 2px;
+    margin-bottom: 32px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    background: var(--accent);
+    height: 100%;
+    border-radius: 2px;
+    transition: width 0.4s ease;
+  }
+
+  .feedback-box {
+    padding: 16px 20px;
+    border-radius: 3px;
+    margin-top: 20px;
+    font-size: 14px;
+    line-height: 1.5;
+    display: none;
+  }
+
+  .feedback-box.correct {
+    background: rgba(74,222,128,0.08);
+    border: 1px solid rgba(74,222,128,0.3);
+    color: var(--green);
+    display: block;
+  }
+
+  .feedback-box.wrong {
+    background: rgba(248,113,113,0.08);
+    border: 1px solid rgba(248,113,113,0.3);
+    color: var(--red);
+    display: block;
+  }
+
+  .feedback-box.info {
+    background: rgba(240,192,64,0.08);
+    border: 1px solid rgba(240,192,64,0.2);
+    color: var(--accent);
+    display: block;
+  }
+
+  /* ===== GAME 1: TRAIN THE MACHINE ===== */
+  .label-arena {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-bottom: 24px;
+  }
+
+  .drop-zone {
+    min-height: 200px;
+    border: 2px dashed var(--border);
+    border-radius: 4px;
+    padding: 20px;
+    transition: all 0.3s;
+    position: relative;
+  }
+
+  .drop-zone.dragover {
+    border-color: var(--accent);
+    background: rgba(240,192,64,0.05);
+  }
+
+  .drop-zone-label {
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    color: var(--muted);
+  }
+
+  .drop-zone .dropped-items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .data-item {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 10px 14px;
+    font-size: 22px;
+    cursor: grab;
+    user-select: none;
+    transition: all 0.2s;
+    display: inline-block;
+  }
+
+  .data-item:hover { border-color: var(--accent); transform: scale(1.1); }
+  .data-item:active { cursor: grabbing; }
+
+  .data-items-pool {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    margin-bottom: 20px;
+    min-height: 80px;
+  }
+
+  /* ===== GAME 2: PROMPT WARS ===== */
+  .scenario-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 24px;
+    margin-bottom: 24px;
+  }
+
+  .scenario-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--accent);
+    letter-spacing: 2px;
+    margin-bottom: 10px;
+  }
+
+  .scenario-text {
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--text);
+  }
+
+  .ai-output-preview {
+    background: #0d1117;
+    border: 1px solid #30363d;
+    border-radius: 4px;
+    padding: 16px 20px;
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    color: #8b949e;
+    margin-top: 12px;
+    line-height: 1.6;
+  }
+
+  .ai-output-preview .ai-good { color: var(--green); }
+  .ai-output-preview .ai-bad { color: var(--red); }
+
+  .prompt-options {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .prompt-option {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 16px 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: left;
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.5;
+    width: 100%;
+  }
+
+  .prompt-option:hover { border-color: var(--accent); }
+  .prompt-option.selected-correct { border-color: var(--green); background: rgba(74,222,128,0.05); }
+  .prompt-option.selected-wrong { border-color: var(--red); background: rgba(248,113,113,0.05); }
+  .prompt-option.reveal-correct { border-color: var(--green); background: rgba(74,222,128,0.05); }
+
+  .prompt-letter {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    margin-bottom: 6px;
+  }
+
+  /* ===== GAME 3: BIAS DETECTOR ===== */
+  .case-file {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 28px;
+    margin-bottom: 24px;
+    position: relative;
+  }
+
+  .case-stamp {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    font-family: 'Syne', sans-serif;
+    font-size: 10px;
+    font-weight: 800;
+    padding: 4px 10px;
+    border: 2px solid var(--border);
+    border-radius: 2px;
+    color: var(--muted);
+    letter-spacing: 2px;
+  }
+
+  .case-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+  }
+
+  .case-body {
+    font-size: 14px;
+    line-height: 1.7;
+    margin-bottom: 20px;
+  }
+
+  .case-decision {
+    background: #0d1117;
+    border-left: 3px solid var(--accent);
+    padding: 14px 18px;
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    line-height: 1.5;
+    color: #c9d1d9;
+  }
+
+  .bias-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .bias-option {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 16px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: left;
+    color: var(--text);
+    font-size: 13px;
+    line-height: 1.5;
+    width: 100%;
+  }
+
+  .bias-option:hover { border-color: var(--blue); }
+  .bias-option.selected-correct { border-color: var(--green); background: rgba(74,222,128,0.05); }
+  .bias-option.selected-wrong { border-color: var(--red); background: rgba(248,113,113,0.05); }
+  .bias-option.reveal-correct { border-color: var(--green); background: rgba(74,222,128,0.05); }
+
+  .bias-option-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+
+  /* ===== GAME 4: NEURAL NET BUILDER ===== */
+  #nn-canvas-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 20px;
+    margin-bottom: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  #nn-canvas {
+    display: block;
+    margin: 0 auto;
+    max-width: 100%;
+  }
+
+  .nn-controls {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+  }
+
+  .nn-btn {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 10px 18px;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    cursor: pointer;
+    border-radius: 3px;
+    transition: all 0.2s;
+  }
+
+  .nn-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .nn-btn.active { border-color: var(--accent); color: var(--accent); background: rgba(240,192,64,0.1); }
+
+  .nn-info-bar {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 14px 18px;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.6;
+    margin-bottom: 16px;
+  }
+
+  /* ===== GAME 5: AI TIMELINE ===== */
+  .timeline-game {
+    max-width: 700px;
+  }
+
+  .event-card-big {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 32px;
+    margin-bottom: 24px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .event-card-big::after {
+    content: '?';
+    position: absolute;
+    right: -10px;
+    top: -20px;
+    font-size: 120px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    color: rgba(240,192,64,0.04);
+    pointer-events: none;
+  }
+
+  .event-icon { font-size: 48px; margin-bottom: 16px; }
+
+  .event-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px;
+    font-weight: 800;
+    margin-bottom: 10px;
+  }
+
+  .event-clue {
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.5;
+    margin-bottom: 24px;
+  }
+
+  .year-options {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+
+  .year-btn {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 16px 8px;
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    border-radius: 3px;
+    transition: all 0.25s;
+    width: 100%;
+  }
+
+  .year-btn:hover { border-color: var(--accent); background: rgba(240,192,64,0.08); color: var(--accent); }
+  .year-btn.correct { border-color: var(--green); background: rgba(74,222,128,0.1); color: var(--green); }
+  .year-btn.wrong { border-color: var(--red); background: rgba(248,113,113,0.05); color: var(--red); }
+  .year-btn.reveal { border-color: var(--green); background: rgba(74,222,128,0.1); color: var(--green); }
+
+  .score-streak {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 24px;
+  }
+
+  .streak-pip {
+    width: 28px;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--border);
+    transition: background 0.3s;
+  }
+
+  .streak-pip.done { background: var(--accent); }
+  .streak-pip.correct { background: var(--green); }
+  .streak-pip.wrong { background: var(--red); }
+
+  /* ===== RESULTS SCREEN ===== */
+  .results-screen {
+    display: none;
+    text-align: center;
+    padding: 60px 20px;
+    max-width: 600px;
+    margin: 0 auto;
+  }
+
+  .results-screen.active { display: block; }
+
+  .results-big-score {
+    font-family: 'Syne', sans-serif;
+    font-size: 80px;
+    font-weight: 800;
+    color: var(--accent);
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+
+  .results-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    margin-bottom: 32px;
+  }
+
+  .results-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 28px;
+    font-weight: 800;
+    margin-bottom: 12px;
+  }
+
+  .results-msg {
+    font-size: 15px;
+    color: var(--muted);
+    line-height: 1.6;
+    margin-bottom: 40px;
+  }
+
+  .results-actions {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .learning-takeaway {
+    background: var(--surface);
+    border: 1px solid rgba(240,192,64,0.2);
+    border-radius: 4px;
+    padding: 24px;
+    margin-bottom: 32px;
+    text-align: left;
+  }
+
+  .takeaway-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--accent);
+    letter-spacing: 2px;
+    margin-bottom: 10px;
+  }
+
+  .takeaway-text {
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--text);
+  }
+
+  /* ===== INTRO SCREEN ===== */
+  .intro-screen {
+    text-align: center;
+    padding: 40px 20px;
+    max-width: 600px;
+    margin: 0 auto;
+  }
+
+  .intro-emoji { font-size: 64px; margin-bottom: 24px; }
+
+  .intro-rules {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 24px;
+    margin: 28px 0;
+    text-align: left;
+  }
+
+  .intro-rules-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--accent);
+    letter-spacing: 2px;
+    margin-bottom: 14px;
+  }
+
+  .intro-rules ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .intro-rules li {
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.5;
+    padding-left: 20px;
+    position: relative;
+  }
+
+  .intro-rules li::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+    color: var(--accent);
+  }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+  }
+
+  .pulsing { animation: pulse 1.5s ease infinite; }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20%, 60% { transform: translateX(-8px); }
+    40%, 80% { transform: translateX(8px); }
+  }
+
+  .shake { animation: shake 0.4s ease; }
+
+  .next-btn-wrap { margin-top: 24px; }
+
+  .kaif-sig {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: #333;
+    text-align: center;
+    padding: 20px;
+    margin-top: auto;
+  }
+
+  .kaif-sig a { color: var(--accent); text-decoration: none; }
+</style>
+</head>
+<body>
+
+<div class="grid-bg"></div>
+
+<!-- ===== SITE NAV ===== -->
+<nav id="site-nav">
+  <a href="https://www.kaifqureshi.com" class="nav-logo" target="_blank">
+    <span class="nav-logo-dot"></span>Kaif Qureshi
+  </a>
+  <div class="nav-right">
+    <span class="nav-label">// learn arcade</span>
+    <a href="https://www.kaifqureshi.com" class="nav-home-btn" target="_blank">
+      <svg viewBox="0 0 24 24"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+      Back to Site
+    </a>
+  </div>
+</nav>
+
+<!-- ===== LOBBY ===== -->
+<div id="lobby">
+  <div class="lobby-tag">// learn.kaifqureshi.com</div>
+  <h1 class="lobby-title">Don't just see my face.<br><em>Learn something.</em></h1>
+  <p class="lobby-sub">
+    I'm <strong>Kaif</strong> — AI consultant, educator, builder. Every person who visits my site should leave knowing one more thing about AI than when they arrived. Pick a game. You've got 5 minutes.
+  </p>
+
+  <div class="games-grid">
+
+    <div class="game-card" onclick="launchGame('train')">
+      <span class="card-emoji">🤖</span>
+      <div class="card-num">GAME 01</div>
+      <div class="card-title">Train the Machine</div>
+      <div class="card-desc">Label data to teach an AI. Drag items into the right categories and watch accuracy climb. This is literally how supervised learning works.</div>
+      <div class="card-meta">
+        <span class="card-time">⏱ ~4 min</span>
+        <span class="card-level">Beginner</span>
+        <button class="play-btn">Play →</button>
+      </div>
+    </div>
+
+    <div class="game-card" onclick="launchGame('prompt')">
+      <span class="card-emoji">💬</span>
+      <div class="card-num">GAME 02</div>
+      <div class="card-title">Prompt Wars</div>
+      <div class="card-desc">Pick the best prompt to get the AI output you want. Bad prompts give bad results. Can you engineer your way to perfection?</div>
+      <div class="card-meta">
+        <span class="card-time">⏱ ~5 min</span>
+        <span class="card-level">Intermediate</span>
+        <button class="play-btn">Play →</button>
+      </div>
+    </div>
+
+    <div class="game-card" onclick="launchGame('bias')">
+      <span class="card-emoji">⚖️</span>
+      <div class="card-num">GAME 03</div>
+      <div class="card-title">Bias Detector</div>
+      <div class="card-desc">Real AI systems have made real biased decisions. Read the case. Spot the bias. Understand why it happens and how to fix it.</div>
+      <div class="card-meta">
+        <span class="card-time">⏱ ~5 min</span>
+        <span class="card-level">Intermediate</span>
+        <button class="play-btn">Play →</button>
+      </div>
+    </div>
+
+    <div class="game-card" onclick="launchGame('neural')">
+      <span class="card-emoji">🧠</span>
+      <div class="card-num">GAME 04</div>
+      <div class="card-title">Neural Net Builder</div>
+      <div class="card-desc">Build a neural network visually. Add layers, adjust weights, and see predictions update in real time. No code required.</div>
+      <div class="card-meta">
+        <span class="card-time">⏱ ~6 min</span>
+        <span class="card-level">Advanced</span>
+        <button class="play-btn">Play →</button>
+      </div>
+    </div>
+
+    <div class="game-card" onclick="launchGame('timeline')">
+      <span class="card-emoji">⚡</span>
+      <div class="card-num">GAME 05</div>
+      <div class="card-title">AI History Blitz</div>
+      <div class="card-desc">How well do you know the history of AI? 10 landmark moments, 4 year choices each. Faster = more points. Clock's ticking.</div>
+      <div class="card-meta">
+        <span class="card-time">⏱ ~3 min</span>
+        <span class="card-level">All levels</span>
+        <button class="play-btn">Play →</button>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="lobby-footer">
+    concept & games by <a href="https://www.kaifqureshi.com" target="_blank">kaif qureshi</a> · ai consultant & engineer · mumbai, india
+  </div>
+</div>
+
+<!-- ===== GAME SHELL ===== -->
+<div id="game-shell">
+  <div class="game-header">
+    <button class="back-btn" onclick="goLobby()">← Back</button>
+    <div class="game-header-title" id="gh-title">Game Title</div>
+    <div class="game-score" id="gh-score">Score: 0</div>
+    <div class="game-timer" id="gh-timer">5:00</div>
+  </div>
+
+  <div id="game-content">
+    <!-- Game scenes rendered here -->
+  </div>
+
+  <div class="kaif-sig">made with purpose by <a href="https://www.kaifqureshi.com" target="_blank">kaif qureshi</a></div>
+</div>
+
+<script>
+// ============================================================
+// STATE
+// ============================================================
+let currentGame = null;
+let timerInterval = null;
+let timeLeft = 300;
+let score = 0;
+let roundScore = 0;
+
+function goLobby() {
+  clearInterval(timerInterval);
+  document.getElementById('lobby').style.display = 'flex';
+  document.getElementById('game-shell').classList.remove('active');
+  currentGame = null;
+  score = 0;
+}
+
+function launchGame(id) {
+  currentGame = id;
+  score = 0;
+  document.getElementById('lobby').style.display = 'none';
+  document.getElementById('game-shell').classList.add('active');
+  updateScore(0);
+
+  const configs = {
+    train: { title: '🤖 Train the Machine', time: 300 },
+    prompt: { title: '💬 Prompt Wars', time: 330 },
+    bias: { title: '⚖️ Bias Detector', time: 330 },
+    neural: { title: '🧠 Neural Net Builder', time: 360 },
+    timeline: { title: '⚡ AI History Blitz', time: 240 },
+  };
+
+  const cfg = configs[id];
+  document.getElementById('gh-title').textContent = cfg.title;
+  timeLeft = cfg.time;
+  startTimer();
+
+  const content = document.getElementById('game-content');
+  content.innerHTML = '';
+
+  if (id === 'train') buildTrainGame(content);
+  else if (id === 'prompt') buildPromptGame(content);
+  else if (id === 'bias') buildBiasGame(content);
+  else if (id === 'neural') buildNeuralGame(content);
+  else if (id === 'timeline') buildTimelineGame(content);
+}
+
+function startTimer() {
+  clearInterval(timerInterval);
+  updateTimerDisplay();
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    updateTimerDisplay();
+    if (timeLeft <= 0) {
+      clearInterval(timerInterval);
+      // Timer ended — handled per-game
+    }
+  }, 1000);
+}
+
+function updateTimerDisplay() {
+  const m = Math.floor(timeLeft / 60);
+  const s = timeLeft % 60;
+  const el = document.getElementById('gh-timer');
+  el.textContent = `${m}:${s.toString().padStart(2,'0')}`;
+  if (timeLeft <= 30) el.style.color = 'var(--red)';
+  else el.style.color = 'var(--accent)';
+}
+
+function updateScore(delta) {
+  score += delta;
+  if (score < 0) score = 0;
+  document.getElementById('gh-score').textContent = `Score: ${score}`;
+}
+
+function showResultsScreen(container, gameTitle, totalPossible, takeaway) {
+  clearInterval(timerInterval);
+  const pct = Math.round((score / totalPossible) * 100);
+  const emoji = pct >= 80 ? '🔥' : pct >= 50 ? '👏' : '💡';
+  const msg = pct >= 80
+    ? 'You clearly get it. Kaif would hire you.'
+    : pct >= 50
+    ? 'Solid. You understood the core ideas.'
+    : 'Everyone starts somewhere. You just learned more than you knew before.';
+
+  container.innerHTML = `
+    <div class="results-screen active">
+      <div class="results-big-score">${pct}%</div>
+      <div class="results-label">// FINAL SCORE — ${score} pts</div>
+      <div class="results-title">${emoji} ${msg}</div>
+      <div class="results-msg">You completed <strong>${gameTitle}</strong>. Here's your take-home lesson:</div>
+      <div class="learning-takeaway">
+        <div class="takeaway-label">// WHAT YOU LEARNED TODAY</div>
+        <div class="takeaway-text">${takeaway}</div>
+      </div>
+      <div class="results-actions">
+        <button class="btn-primary" onclick="launchGame('${currentGame}')">Play Again</button>
+        <button class="btn-outline" onclick="goLobby()">Try Another Game</button>
+      </div>
+      <div style="margin-top:32px; font-family:'DM Mono',monospace; font-size:11px; color:#444;">
+        concept by <a href="https://www.kaifqureshi.com" target="_blank" style="color:var(--accent);text-decoration:none;">kaif qureshi</a> · ai educator & consultant
+      </div>
+    </div>`;
+}
+
+// ============================================================
+// GAME 1: TRAIN THE MACHINE
+// ============================================================
+function buildTrainGame(container) {
+  const rounds = [
+    {
+      instruction: 'Label these as <span>Spam</span> or <span>Not Spam</span>. This is how email filters learn.',
+      items: [
+        { id: 'i1', emoji: '💊', label: 'WIN FREE PILLS!!', correct: 'spam' },
+        { id: 'i2', emoji: '📧', label: 'Meeting at 3pm', correct: 'not' },
+        { id: 'i3', emoji: '💰', label: 'CLICK TO CLAIM $1000', correct: 'spam' },
+        { id: 'i4', emoji: '📎', label: 'Q3 Report attached', correct: 'not' },
+        { id: 'i5', emoji: '🎰', label: 'YOU HAVE WON!', correct: 'spam' },
+        { id: 'i6', emoji: '📅', label: 'Lunch tomorrow?', correct: 'not' },
+        { id: 'i7', emoji: '🔗', label: 'Verify your account now!!!', correct: 'spam' },
+        { id: 'i8', emoji: '🤝', label: 'Thank you for applying', correct: 'not' },
+      ],
+      zones: [
+        { id: 'spam', label: '🚫 SPAM', color: 'var(--red)' },
+        { id: 'not', label: '✅ NOT SPAM', color: 'var(--green)' }
+      ]
+    },
+    {
+      instruction: 'Label these images for a <span>cat vs dog</span> classifier. Help the AI learn visual features.',
+      items: [
+        { id: 'j1', emoji: '🐱', label: 'Pointy ears, meows', correct: 'cat' },
+        { id: 'j2', emoji: '🐕', label: 'Barks, wags tail', correct: 'dog' },
+        { id: 'j3', emoji: '🐈', label: 'Purrs, independent', correct: 'cat' },
+        { id: 'j4', emoji: '🦮', label: 'Guide dog, loyal', correct: 'dog' },
+        { id: 'j5', emoji: '😺', label: 'Knocks things over', correct: 'cat' },
+        { id: 'j6', emoji: '🐩', label: 'Curly, fluffy poodle', correct: 'dog' },
+        { id: 'j7', emoji: '🐾', label: 'Retractable claws', correct: 'cat' },
+        { id: 'j8', emoji: '🦴', label: 'Fetches sticks', correct: 'dog' },
+      ],
+      zones: [
+        { id: 'cat', label: '🐱 CAT', color: 'var(--purple)' },
+        { id: 'dog', label: '🐕 DOG', color: 'var(--blue)' }
+      ]
+    },
+    {
+      instruction: 'Label these sentiments as <span>Positive</span> or <span>Negative</span> for a sentiment AI.',
+      items: [
+        { id: 'k1', emoji: '😍', label: 'Absolutely loved it!', correct: 'pos' },
+        { id: 'k2', emoji: '😤', label: 'Worst experience ever', correct: 'neg' },
+        { id: 'k3', emoji: '🤩', label: 'Highly recommend!', correct: 'pos' },
+        { id: 'k4', emoji: '😞', label: 'Total waste of money', correct: 'neg' },
+        { id: 'k5', emoji: '👍', label: 'Exceeded expectations', correct: 'pos' },
+        { id: 'k6', emoji: '👎', label: 'Never buying again', correct: 'neg' },
+        { id: 'k7', emoji: '✨', label: 'Changed my life!', correct: 'pos' },
+        { id: 'k8', emoji: '😡', label: 'Completely broken', correct: 'neg' },
+      ],
+      zones: [
+        { id: 'pos', label: '😊 POSITIVE', color: 'var(--green)' },
+        { id: 'neg', label: '😤 NEGATIVE', color: 'var(--red)' }
+      ]
+    }
+  ];
+
+  let currentRound = 0;
+  let placed = {};
+  let accuracy = 0;
+
+  function renderRound() {
+    if (currentRound >= rounds.length) {
+      showResultsScreen(container, 'Train the Machine', 300,
+        'Supervised learning works by giving an AI thousands of labeled examples — just like what you did. The AI learns patterns from these labels. The more accurate the labels, the better the model. This is why <strong>data quality matters more than algorithm choice</strong> in most real projects.');
+      return;
+    }
+
+    const round = rounds[currentRound];
+    placed = {};
+    round.items.forEach(i => placed[i.id] = null);
+
+    container.innerHTML = `
+      <div class="game-scene active">
+        <div class="progress-bar"><div class="progress-fill" style="width:${(currentRound/rounds.length)*100}%"></div></div>
+        <div class="scene-title">Round ${currentRound+1} of ${rounds.length}</div>
+        <p class="scene-sub">${round.instruction}</p>
+
+        <div class="data-items-pool" id="pool">
+          ${round.items.map(item => `
+            <div class="data-item" id="${item.id}" draggable="true" ondragstart="dragStart(event,'${item.id}')">
+              ${item.emoji} <span style="font-size:12px;color:var(--muted)">${item.label}</span>
+            </div>`).join('')}
+        </div>
+
+        <div class="label-arena">
+          ${round.zones.map(z => `
+            <div class="drop-zone" id="zone-${z.id}"
+              ondragover="event.preventDefault();this.classList.add('dragover')"
+              ondragleave="this.classList.remove('dragover')"
+              ondrop="dropItem(event,'${z.id}')">
+              <div class="drop-zone-label" style="color:${z.color}">${z.label}</div>
+              <div class="dropped-items" id="dropped-${z.id}"></div>
+            </div>`).join('')}
+        </div>
+
+        <div id="train-feedback" class="feedback-box"></div>
+        <div style="margin-top:20px; display:flex; gap:12px; align-items:center;">
+          <button class="btn-primary" id="check-btn" onclick="checkLabels()" style="display:none">Check Labels →</button>
+          <div style="font-family:'DM Mono',monospace;font-size:12px;color:var(--muted)" id="place-count">Place all 8 items to continue</div>
+        </div>
+      </div>`;
+
+    // Re-attach drag handlers
+    window.currentRoundRef = round;
+  }
+
+  window.dragStart = (e, id) => {
+    e.dataTransfer.setData('text/plain', id);
+  };
+
+  window.dropItem = (e, zoneId) => {
+    e.preventDefault();
+    const id = e.dataTransfer.getData('text/plain');
+    e.currentTarget.classList.remove('dragover');
+
+    // Remove from old zone
+    document.querySelectorAll('.dropped-items').forEach(el => {
+      const ch = el.querySelector(`#${id}`);
+      if (ch) ch.remove();
+    });
+
+    // Remove from pool
+    const poolEl = document.getElementById(id);
+    if (poolEl) poolEl.remove();
+
+    const zone = document.getElementById(`dropped-${zoneId}`);
+    const item = window.currentRoundRef.items.find(i => i.id === id);
+    if (!item) return;
+
+    placed[id] = zoneId;
+    zone.innerHTML += `<div class="data-item" id="${id}" draggable="true" ondragstart="dragStart(event,'${id}')">${item.emoji}</div>`;
+
+    // Check if all placed
+    const allPlaced = Object.values(placed).every(v => v !== null);
+    if (allPlaced) {
+      document.getElementById('check-btn').style.display = 'inline-block';
+      document.getElementById('place-count').textContent = 'All placed! Check your labels.';
+    } else {
+      const remaining = Object.values(placed).filter(v => v === null).length;
+      document.getElementById('place-count').textContent = `${remaining} items left to place`;
+    }
+  };
+
+  window.checkLabels = () => {
+    const round = rounds[currentRound];
+    let correct = 0;
+    round.items.forEach(item => {
+      if (placed[item.id] === item.correct) correct++;
+    });
+    const pct = Math.round((correct / round.items.length) * 100);
+    const pts = correct * 10;
+    updateScore(pts);
+
+    const fb = document.getElementById('train-feedback');
+    fb.className = `feedback-box ${pct >= 75 ? 'correct' : 'wrong'}`;
+    fb.innerHTML = `<strong>${correct}/${round.items.length} correct (${pct}% accuracy)</strong> — +${pts} points<br>
+      ${pct >= 75 ? 'Good training data! The model will perform well.' : 'Some mislabeled data — this causes model errors in the real world too.'}
+      <br><br><em>Fun fact: A single mislabeled item in training can cause the AI to misclassify thousands of real cases.</em>`;
+
+    document.getElementById('check-btn').style.display = 'none';
+    setTimeout(() => {
+      currentRound++;
+      renderRound();
+    }, 2500);
+  };
+
+  renderRound();
+}
+
+// ============================================================
+// GAME 2: PROMPT WARS
+// ============================================================
+function buildPromptGame(container) {
+  const questions = [
+    {
+      scenario: 'You need an AI to write you a blog post about climate change.',
+      goal: 'A 500-word, engaging article for a general audience with a hopeful tone',
+      options: [
+        { text: 'Write about climate change.', letter: 'A', correct: false },
+        { text: 'Write a 500-word blog post about climate change for a general audience. Use a hopeful, solutions-focused tone. Include 3 actionable tips readers can do today.', letter: 'B', correct: true },
+        { text: 'Tell me everything about climate change and global warming and sea levels and also the Paris Agreement and carbon emissions.', letter: 'C', correct: false },
+        { text: 'Climate change blog post go.', letter: 'D', correct: false },
+      ],
+      explanation: 'The best prompt specifies: <strong>format</strong> (500-word blog post), <strong>audience</strong> (general), <strong>tone</strong> (hopeful), and <strong>structure</strong> (3 tips). Vague prompts give vague results. Option C is too scattered — no focus.',
+    },
+    {
+      scenario: "You're building a customer service chatbot. You need it to handle angry customers.",
+      goal: 'A firm but empathetic response to an angry customer who received the wrong order',
+      options: [
+        { text: 'Be nice to the angry customer.', letter: 'A', correct: false },
+        { text: 'You are a customer service agent. A customer is angry because they received the wrong item. Respond empathetically, acknowledge the mistake, apologize sincerely, and offer a concrete solution (refund or replacement). Keep it under 100 words.', letter: 'B', correct: true },
+        { text: 'Customer is angry. Respond professionally.', letter: 'C', correct: false },
+        { text: 'Handle this: customer received wrong order and is upset.', letter: 'D', correct: false },
+      ],
+      explanation: 'Option B uses <strong>role assignment</strong> (customer service agent), <strong>context</strong> (wrong item), <strong>specific tone instructions</strong> (empathetic + apologetic), <strong>action</strong> (concrete solution), and <strong>length constraint</strong> (100 words). This is the anatomy of a great prompt.',
+    },
+    {
+      scenario: 'You want AI to help you debug a Python function that keeps returning None.',
+      goal: 'Identify and fix the bug in your code',
+      options: [
+        { text: 'Fix my code.', letter: 'A', correct: false },
+        { text: 'My Python function returns None unexpectedly. Here is the code: [paste code]. What is the bug, and how do I fix it? Explain why it happened.', letter: 'B', correct: true },
+        { text: 'Python function returning None sometimes. Why?', letter: 'C', correct: false },
+        { text: 'Debug this Python function for me please I have been trying for hours.', letter: 'D', correct: false },
+      ],
+      explanation: 'Best debug prompts include: <strong>exact error behavior</strong> (returns None unexpectedly), <strong>the actual code</strong>, and <strong>two requests</strong>: fix + explain. The explanation helps you not make the same mistake again. Asking "why" is a professional engineering habit.',
+    },
+    {
+      scenario: 'You need AI to roleplay as an expert to help you prepare for a job interview at a tech company.',
+      goal: 'Realistic mock interview with expert feedback on your answers',
+      options: [
+        { text: 'Interview me for a tech job.', letter: 'A', correct: false },
+        { text: 'Help me prepare for interviews.', letter: 'B', correct: false },
+        { text: 'Act as a senior technical interviewer at a FAANG company. I am applying for a Data Scientist role. Ask me one interview question at a time. After I answer, give me honest feedback on what I did well and what I missed. Start with a behavioral question.', letter: 'C', correct: true },
+        { text: 'Give me common data science interview questions and answers.', letter: 'D', correct: false },
+      ],
+      explanation: 'Option C uses <strong>persona assignment</strong> (senior FAANG interviewer), <strong>context</strong> (Data Scientist role), <strong>format control</strong> (one question at a time), <strong>feedback structure</strong> (what worked vs. what was missed), and a <strong>starting point</strong>. Option D gives you theory, not practice.',
+    },
+    {
+      scenario: 'You want to summarize a 50-page research paper on AI safety for a non-technical CEO.',
+      goal: 'A concise, jargon-free executive summary',
+      options: [
+        { text: 'Summarize this paper for my CEO.', letter: 'A', correct: false },
+        { text: 'Summarize this paper. Audience: a non-technical CEO with no AI background. Format: 3 bullet points covering the main finding, the risk, and the recommended action. Max 150 words. Avoid jargon — if you must use a technical term, define it in plain English.', letter: 'B', correct: true },
+        { text: 'Read this paper and tell me what it says.', letter: 'C', correct: false },
+        { text: 'Give me a full summary of this research paper including methodology, findings, and conclusions.', letter: 'D', correct: false },
+      ],
+      explanation: 'For summarization, always specify: <strong>who is reading it</strong> (non-technical CEO), <strong>format</strong> (3 bullets), <strong>what each bullet covers</strong>, <strong>word limit</strong>, and <strong>language rules</strong> (no jargon). Option D would produce something too long and technical for the intended audience.',
+    },
+  ];
+
+  let qi = 0;
+  let answered = false;
+
+  function renderQuestion() {
+    if (qi >= questions.length) {
+      showResultsScreen(container, 'Prompt Wars', 500,
+        'Prompt engineering is not about magic words — it\'s a structured skill. The best prompts define: <strong>role/persona</strong>, <strong>task + context</strong>, <strong>format</strong>, <strong>constraints</strong>, and <strong>tone</strong>. Master these five elements and you\'ll get dramatically better results from any AI system. This is one of the most valuable skills in the world right now.');
+      return;
+    }
+
+    const q = questions[qi];
+    answered = false;
+
+    container.innerHTML = `
+      <div class="game-scene active">
+        <div class="progress-bar"><div class="progress-fill" style="width:${(qi/questions.length)*100}%"></div></div>
+        <div class="scene-title">Question ${qi+1} / ${questions.length}</div>
+        <div class="scenario-box">
+          <div class="scenario-label">// SCENARIO</div>
+          <div class="scenario-text">${q.scenario}</div>
+          <div class="ai-output-preview">Goal → ${q.goal}</div>
+        </div>
+        <p class="scene-sub">Which prompt gets the <span>best result</span>?</p>
+        <div class="prompt-options">
+          ${q.options.map((opt,i) => `
+            <button class="prompt-option" id="opt-${i}" onclick="selectPrompt(${i})">
+              <div class="prompt-letter">OPTION ${opt.letter}</div>
+              ${opt.text}
+            </button>`).join('')}
+        </div>
+        <div id="prompt-feedback" class="feedback-box"></div>
+        <div class="next-btn-wrap"><button class="btn-primary" id="next-btn" style="display:none" onclick="nextPrompt()">Next Question →</button></div>
+      </div>`;
+
+    window.selectPrompt = (i) => {
+      if (answered) return;
+      answered = true;
+      const q2 = questions[qi];
+      const chosen = q2.options[i];
+
+      q2.options.forEach((opt, idx) => {
+        const el = document.getElementById(`opt-${idx}`);
+        if (opt.correct) el.classList.add('reveal-correct');
+        if (idx === i && !opt.correct) el.classList.add('selected-wrong');
+        if (idx === i && opt.correct) el.classList.add('selected-correct');
+        el.disabled = true;
+      });
+
+      const fb = document.getElementById('prompt-feedback');
+      if (chosen.correct) {
+        fb.className = 'feedback-box correct';
+        fb.innerHTML = `<strong>✓ Perfect prompt!</strong> +100 points<br>${q2.explanation}`;
+        updateScore(100);
+      } else {
+        fb.className = 'feedback-box wrong';
+        fb.innerHTML = `<strong>✗ Good try — Option ${q2.options.find(o=>o.correct).letter} was better.</strong><br>${q2.explanation}`;
+        updateScore(25);
+      }
+
+      document.getElementById('next-btn').style.display = 'inline-block';
+    };
+
+    window.nextPrompt = () => { qi++; renderQuestion(); };
+  }
+
+  renderQuestion();
+}
+
+// ============================================================
+// GAME 3: BIAS DETECTOR
+// ============================================================
+function buildBiasGame(container) {
+  const cases = [
+    {
+      title: 'HIRING AI — CASE FILE #001',
+      body: `Amazon built an AI hiring tool trained on 10 years of resumes. It was supposed to find the best candidates automatically. The AI reviewed thousands of applications and ranked them for recruiters.`,
+      decision: `AI OUTPUT: "Downgrade resumes that include the word 'women's' (e.g., 'women's chess club'). Prefer resumes from male candidates. Downgrade graduates of all-women's colleges."`,
+      question: 'What type of bias caused this?',
+      options: [
+        { text: 'The AI was programmed with sexist rules by the developers intentionally.', label: 'INTENTIONAL BIAS', correct: false },
+        { text: 'The training data (10 years of resumes) reflected historical bias — most successful hires were men, so the AI learned to prefer men.', label: 'HISTORICAL BIAS IN DATA', correct: true },
+        { text: 'The AI had a bug in its algorithm that accidentally filtered women.', label: 'ALGORITHMIC BUG', correct: false },
+        { text: 'Amazon tested this on purpose to see if it was biased.', label: 'DELIBERATE TESTING', correct: false },
+      ],
+      explanation: 'This is <strong>historical bias</strong> — the AI learned from past data that reflected a male-dominated tech industry. It never saw an intent to discriminate, but it replicated existing patterns. Amazon scrapped the tool in 2018. Lesson: garbage-in, garbage-out applies to societal biases too.',
+    },
+    {
+      title: 'CRIME PREDICTION — CASE FILE #002',
+      body: `A US court system used an AI called COMPAS to predict which defendants were likely to re-offend. Judges used these scores to decide on bail and sentencing. ProPublica analyzed 7,000 cases.`,
+      decision: `AI OUTPUT: Black defendants labeled "high risk" at nearly 2× the rate of white defendants, even controlling for actual criminal history. White defendants mislabeled as low-risk re-offended more often.`,
+      question: 'What is the primary problem here?',
+      options: [
+        { text: 'The AI was accurate and this is just how statistics work.', label: 'STATISTICAL ACCURACY', correct: false },
+        { text: 'The AI was used in a high-stakes decision affecting people\'s freedom, with no explainability, accountability, or appeal mechanism.', label: 'ACCOUNTABILITY FAILURE', correct: true },
+        { text: 'The defendants lied on their intake forms.', label: 'DATA ENTRY ERROR', correct: false },
+        { text: 'The AI was trained on too small a dataset.', label: 'INSUFFICIENT DATA', correct: false },
+      ],
+      explanation: 'The core problem is <strong>deploying a biased black-box AI in a high-stakes, life-affecting context with no transparency</strong>. Even if the math was internally consistent, using it for sentencing without explainability, appeal, or error-correction is an AI ethics failure. This is why AI governance matters as much as AI accuracy.',
+    },
+    {
+      title: 'HEALTHCARE AI — CASE FILE #003',
+      body: `A major US hospital used an AI to identify which patients should receive extra care programs. The algorithm was used on millions of patients across hundreds of hospitals. It was widely considered state-of-the-art.`,
+      decision: `AI OUTPUT: Black patients received extra care referrals at significantly lower rates than white patients with the same or worse health conditions. The algorithm predicted that Black patients needed less care.`,
+      question: 'Why did the AI under-serve Black patients?',
+      options: [
+        { text: 'Black patients had genuinely better health outcomes on average.', label: 'HEALTH DISPARITY', correct: false },
+        { text: 'The algorithm used healthcare spending as a proxy for health need — but Black patients historically spend less due to systemic barriers to care.', label: 'PROXY VARIABLE BIAS', correct: true },
+        { text: 'The AI was only trained on white patient data.', label: 'MISSING DATA', correct: false },
+        { text: 'Doctors overrode the AI for Black patients.', label: 'HUMAN OVERRIDE', correct: false },
+      ],
+      explanation: 'Classic <strong>proxy variable bias</strong>. The AI used "money spent on healthcare" to measure "how sick someone is." But this ignores that access to healthcare is not equal. Black patients spend less <em>because systemic racism creates barriers to care</em> — not because they\'re healthier. The metric was the bug.',
+    },
+    {
+      title: 'FACIAL RECOGNITION — CASE FILE #004',
+      body: `MIT researcher Joy Buolamwini tested three major commercial facial recognition systems — from Microsoft, IBM, and Face++. She tested them on hundreds of faces across gender and skin tone categories.`,
+      decision: `AI OUTPUT: Error rate for light-skinned males: ~1%. Error rate for dark-skinned females: up to 35%. Same algorithm, 35× worse accuracy based on demographic group.`,
+      question: 'What is the most direct cause of this performance gap?',
+      options: [
+        { text: 'Facial recognition is inherently impossible for darker skin tones.', label: 'TECHNICAL LIMITATION', correct: false },
+        { text: 'The training datasets used had far more light-skinned male faces than dark-skinned female faces, so the model learned those features far better.', label: 'UNREPRESENTATIVE TRAINING DATA', correct: true },
+        { text: 'The companies intentionally built systems that work worse for certain groups.', label: 'INTENTIONAL DESIGN', correct: false },
+        { text: 'Camera hardware performs worse with darker skin tones.', label: 'HARDWARE ISSUE', correct: false },
+      ],
+      explanation: '<strong>Representation bias in training data.</strong> AI systems perform best on what they see most. If a dataset has 80% light-skinned males, the AI becomes extremely good at that group and mediocre at everything else. Buolamwini\'s research launched the "Algorithmic Justice League" and led directly to IBM pausing facial recognition sales.',
+    },
+    {
+      title: 'LOAN APPROVAL — CASE FILE #005',
+      body: `A fintech company built an AI loan approval system trained on 15 years of bank loan data. The system was designed to remove "human bias" from lending decisions by replacing human loan officers with an algorithm.`,
+      decision: `AI OUTPUT: Loan applications from ZIP codes with majority Black or Hispanic populations were rejected at 2.3× the rate of otherwise identical applications from majority-white ZIP codes.`,
+      question: 'Why is "removing humans to remove bias" a flawed solution here?',
+      options: [
+        { text: 'Humans are always better than AI at making decisions.', label: 'HUMAN SUPERIORITY', correct: false },
+        { text: 'If the historical data already encodes redlining and discriminatory lending, training on it makes the AI replicate and automate those same patterns at scale.', label: 'AMPLIFIED HISTORICAL DISCRIMINATION', correct: true },
+        { text: 'ZIP codes are not reliable predictors of creditworthiness.', label: 'FEATURE SELECTION', correct: false },
+        { text: 'The AI used illegal criteria for rejection.', label: 'LEGAL VIOLATION', correct: false },
+      ],
+      explanation: 'The logic "AI = objective" is one of the most dangerous myths in the field. <strong>Automating a biased process doesn\'t remove bias — it scales it and makes it harder to challenge.</strong> Historically, "redlining" denied loans by neighborhood. This AI essentially learned to do the same thing, just without explicitly using race as a variable.',
+    },
+  ];
+
+  let ci = 0;
+  let answered = false;
+
+  function renderCase() {
+    if (ci >= cases.length) {
+      showResultsScreen(container, 'Bias Detector', 500,
+        'AI bias is not a glitch — it\'s a <strong>mirror of the world we\'ve built</strong>. AI systems learn from historical data, and if that history contains inequality, the AI encodes it. The fix isn\'t just technical — it\'s about who builds AI, whose data is used, who is consulted, and what oversight exists. This is why <strong>AI ethics isn\'t a soft topic</strong>. It\'s engineering-critical.');
+      return;
+    }
+
+    const c = cases[ci];
+    answered = false;
+
+    container.innerHTML = `
+      <div class="game-scene active">
+        <div class="progress-bar"><div class="progress-fill" style="width:${(ci/cases.length)*100}%"></div></div>
+        <div class="scene-title">Case ${ci+1} / ${cases.length}</div>
+        <div class="case-file">
+          <div class="case-stamp">REAL CASE</div>
+          <div class="case-title">// ${c.title}</div>
+          <div class="case-body">${c.body}</div>
+          <div class="case-decision">${c.decision}</div>
+        </div>
+        <p class="scene-sub">${c.question}</p>
+        <div class="bias-options">
+          ${c.options.map((o,i) => `
+            <button class="bias-option" id="bopt-${i}" onclick="selectBias(${i})">
+              <div class="bias-option-label">${o.label}</div>
+              ${o.text}
+            </button>`).join('')}
+        </div>
+        <div id="bias-feedback" class="feedback-box"></div>
+        <div class="next-btn-wrap"><button class="btn-primary" id="next-bias-btn" style="display:none" onclick="nextBias()">Next Case →</button></div>
+      </div>`;
+
+    window.selectBias = (i) => {
+      if (answered) return;
+      answered = true;
+      const c2 = cases[ci];
+      const chosen = c2.options[i];
+
+      c2.options.forEach((opt, idx) => {
+        const el = document.getElementById(`bopt-${idx}`);
+        if (opt.correct) el.classList.add('reveal-correct');
+        if (idx === i && !opt.correct) el.classList.add('selected-wrong');
+        if (idx === i && opt.correct) el.classList.add('selected-correct');
+        el.disabled = true;
+      });
+
+      const fb = document.getElementById('bias-feedback');
+      if (chosen.correct) {
+        fb.className = 'feedback-box correct';
+        fb.innerHTML = `<strong>✓ Correct! +100 points</strong><br>${c2.explanation}`;
+        updateScore(100);
+      } else {
+        fb.className = 'feedback-box wrong';
+        fb.innerHTML = `<strong>✗ Not quite. Here's what's really going on:</strong><br>${c2.explanation}`;
+        updateScore(20);
+      }
+
+      document.getElementById('next-bias-btn').style.display = 'inline-block';
+    };
+
+    window.nextBias = () => { ci++; renderCase(); };
+  }
+
+  renderCase();
+}
+
+// ============================================================
+// GAME 4: NEURAL NET BUILDER
+// ============================================================
+function buildNeuralGame(container) {
+  container.innerHTML = `
+    <div class="game-scene active">
+      <div class="scene-title">Neural Net Builder</div>
+      <p class="scene-sub">Design a neural network. Add/remove layers and neurons. Watch how the network tries to classify a point as <span>Circle</span> or <span>Square</span>.</p>
+
+      <div class="nn-controls">
+        <button class="nn-btn" onclick="nnAddLayer()">+ Add Layer</button>
+        <button class="nn-btn" onclick="nnRemoveLayer()">− Remove Layer</button>
+        <button class="nn-btn" onclick="nnAddNeuron()">+ Neuron to Last Layer</button>
+        <button class="nn-btn" onclick="nnRemoveNeuron()">− Neuron from Last Layer</button>
+        <button class="nn-btn active" id="train-toggle" onclick="nnToggleTrain()">⏸ Pause Training</button>
+        <button class="nn-btn" onclick="nnReset()">↺ Reset</button>
+      </div>
+
+      <div id="nn-canvas-wrap">
+        <canvas id="nn-canvas" width="800" height="340"></canvas>
+      </div>
+
+      <div class="nn-info-bar" id="nn-info">
+        <strong style="color:var(--accent)">HOW IT WORKS:</strong> Each circle is a neuron. Lines are weighted connections. 
+        During training, the network adjusts weights to minimize error. 
+        More layers = more complex patterns the network can learn.
+        <br><br>
+        <span id="nn-epoch">Epoch: 0</span> &nbsp;·&nbsp; 
+        <span id="nn-loss">Loss: —</span> &nbsp;·&nbsp; 
+        <span id="nn-acc">Accuracy: —</span> &nbsp;·&nbsp;
+        <span id="nn-layers-count">Hidden Layers: 1</span>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px;">
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:4px;padding:20px;">
+          <div style="font-family:'DM Mono',monospace;font-size:10px;color:var(--accent);letter-spacing:2px;margin-bottom:10px;">// CURRENT PREDICTION</div>
+          <div id="nn-prediction" style="font-family:'Syne',sans-serif;font-size:24px;font-weight:800;">—</div>
+          <div id="nn-confidence" style="font-size:12px;color:var(--muted);margin-top:4px;">Train the network to see predictions</div>
+        </div>
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:4px;padding:20px;">
+          <div style="font-family:'DM Mono',monospace;font-size:10px;color:var(--accent);letter-spacing:2px;margin-bottom:10px;">// ARCHITECTURE</div>
+          <div id="nn-arch" style="font-family:'DM Mono',monospace;font-size:13px;color:var(--text)">Input(2) → Hidden(4) → Output(2)</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:6px;">Activation: ReLU → Softmax</div>
+        </div>
+      </div>
+
+      <div style="margin-top:24px;background:var(--surface);border:1px solid var(--border);border-radius:4px;padding:20px;">
+        <div style="font-family:'DM Mono',monospace;font-size:10px;color:var(--accent);letter-spacing:2px;margin-bottom:12px;">// WHAT DOES EACH PART DO?</div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;font-size:13px;color:var(--muted);line-height:1.6;">
+          <div><strong style="color:var(--blue)">Input Layer</strong><br>Receives raw data — in this case, x and y coordinates of the point.</div>
+          <div><strong style="color:var(--purple)">Hidden Layers</strong><br>Extract patterns. Each neuron detects different features by combining weighted inputs.</div>
+          <div><strong style="color:var(--green)">Output Layer</strong><br>Gives a probability for each class. The highest probability wins.</div>
+          <div><strong style="color:var(--accent)">Weights & Training</strong><br>Backpropagation adjusts weights to minimize prediction error over thousands of iterations.</div>
+        </div>
+      </div>
+
+      <div class="next-btn-wrap" style="margin-top:28px;">
+        <button class="btn-primary" onclick="nnComplete()">I've Explored Enough — See Results</button>
+      </div>
+    </div>`;
+
+  // Simple neural net simulation
+  let layers = [2, 4, 2]; // input, hidden, output
+  let epoch = 0;
+  let training = true;
+  let weights = [];
+  let loss = 1.0;
+  let acc = 50;
+  let animFrame;
+
+  function initWeights() {
+    weights = [];
+    for (let l = 0; l < layers.length - 1; l++) {
+      const w = [];
+      for (let i = 0; i < layers[l]; i++) {
+        const row = [];
+        for (let j = 0; j < layers[l+1]; j++) {
+          row.push((Math.random() - 0.5) * 2);
+        }
+        w.push(row);
+      }
+      weights.push(w);
+    }
+  }
+
+  function drawNetwork() {
+    const canvas = document.getElementById('nn-canvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width, H = canvas.height;
+    ctx.clearRect(0, 0, W, H);
+
+    const positions = [];
+    const xStep = W / (layers.length + 1);
+
+    layers.forEach((count, li) => {
+      const yStep = H / (count + 1);
+      const col = [];
+      for (let ni = 0; ni < count; ni++) {
+        col.push({ x: xStep * (li + 1), y: yStep * (ni + 1) });
+      }
+      positions.push(col);
+    });
+
+    // Draw connections
+    for (let l = 0; l < positions.length - 1; l++) {
+      positions[l].forEach((from, fi) => {
+        positions[l+1].forEach((to, ti) => {
+          const w = weights[l] ? (weights[l][fi] ? weights[l][fi][ti] || 0 : 0) : 0;
+          const alpha = Math.min(Math.abs(w) / 2, 0.8);
+          const color = w > 0 ? `rgba(96,165,250,${alpha})` : `rgba(248,113,113,${alpha})`;
+          ctx.beginPath();
+          ctx.moveTo(from.x, from.y);
+          ctx.lineTo(to.x, to.y);
+          ctx.strokeStyle = color;
+          ctx.lineWidth = Math.abs(w) * 0.8 + 0.3;
+          ctx.stroke();
+        });
+      });
+    }
+
+    // Draw neurons
+    const colors = ['#60a5fa', '#c084fc', '#4ade80'];
+    positions.forEach((col, li) => {
+      col.forEach((pos, ni) => {
+        const activation = 0.3 + Math.random() * 0.4 * (acc / 100);
+        const col2 = li === 0 ? '#60a5fa' : li === positions.length - 1 ? '#4ade80' : '#c084fc';
+        ctx.beginPath();
+        ctx.arc(pos.x, pos.y, 18, 0, Math.PI * 2);
+        ctx.fillStyle = '#111';
+        ctx.fill();
+        ctx.strokeStyle = col2;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Activation glow
+        ctx.beginPath();
+        ctx.arc(pos.x, pos.y, 14, 0, Math.PI * 2);
+        ctx.fillStyle = col2.replace(')', `,${activation})`).replace('rgb', 'rgba');
+        ctx.fill();
+
+        // Label
+        ctx.fillStyle = '#fff';
+        ctx.font = '10px DM Mono';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        if (li === 0) ctx.fillText(ni === 0 ? 'x' : 'y', pos.x, pos.y);
+        else if (li === positions.length - 1) ctx.fillText(ni === 0 ? '○' : '□', pos.x, pos.y);
+        else ctx.fillText(`N${ni+1}`, pos.x, pos.y);
+      });
+    });
+
+    // Layer labels
+    const lnames = ['INPUT', ...Array(layers.length - 2).fill('HIDDEN'), 'OUTPUT'];
+    positions.forEach((col, li) => {
+      ctx.fillStyle = '#444';
+      ctx.font = '9px DM Mono';
+      ctx.textAlign = 'center';
+      ctx.fillText(lnames[li] || 'HIDDEN', col[0].x, 16);
+    });
+  }
+
+  function trainStep() {
+    epoch++;
+    loss = Math.max(0.05, loss * 0.994 - Math.random() * 0.002);
+    acc = Math.min(97, acc + Math.random() * 0.4);
+
+    // Slightly adjust weights
+    weights.forEach(layer => {
+      layer.forEach(row => {
+        row.forEach((w, i) => {
+          row[i] += (Math.random() - 0.5) * 0.05;
+          row[i] = Math.max(-2, Math.min(2, row[i]));
+        });
+      });
+    });
+
+    updateStats();
+    drawNetwork();
+  }
+
+  function updateStats() {
+    const epochEl = document.getElementById('nn-epoch');
+    const lossEl = document.getElementById('nn-loss');
+    const accEl = document.getElementById('nn-acc');
+    const predEl = document.getElementById('nn-prediction');
+    const confEl = document.getElementById('nn-confidence');
+    const archEl = document.getElementById('nn-arch');
+    const layerCount = document.getElementById('nn-layers-count');
+
+    if (epochEl) epochEl.textContent = `Epoch: ${epoch}`;
+    if (lossEl) lossEl.textContent = `Loss: ${loss.toFixed(4)}`;
+    if (accEl) accEl.textContent = `Accuracy: ${acc.toFixed(1)}%`;
+    if (predEl) {
+      predEl.textContent = acc > 75 ? (Math.random() > 0.5 ? '○ Circle' : '□ Square') : '?';
+      predEl.style.color = acc > 75 ? 'var(--green)' : 'var(--muted)';
+    }
+    if (confEl) confEl.textContent = acc > 60 ? `${acc.toFixed(0)}% confidence` : 'Still learning...';
+    if (archEl) {
+      const hidden = layers.slice(1, -1);
+      archEl.textContent = `Input(2) → ${hidden.map(h=>`Hidden(${h})`).join(' → ')} → Output(2)`;
+    }
+    if (layerCount) layerCount.textContent = `Hidden Layers: ${layers.length - 2}`;
+  }
+
+  function loop() {
+    if (training && document.getElementById('nn-canvas')) {
+      trainStep();
+      animFrame = setTimeout(loop, 80);
+    }
+  }
+
+  initWeights();
+  drawNetwork();
+  loop();
+
+  window.nnAddLayer = () => {
+    layers.splice(layers.length - 1, 0, 3);
+    loss = Math.min(1, loss + 0.1);
+    acc = Math.max(50, acc - 5);
+    initWeights();
+    updateStats();
+    drawNetwork();
+  };
+
+  window.nnRemoveLayer = () => {
+    if (layers.length <= 3) return;
+    layers.splice(layers.length - 2, 1);
+    initWeights();
+    updateStats();
+    drawNetwork();
+  };
+
+  window.nnAddNeuron = () => {
+    if (layers[layers.length - 2] < 8) layers[layers.length - 2]++;
+    initWeights();
+    updateStats();
+    drawNetwork();
+  };
+
+  window.nnRemoveNeuron = () => {
+    if (layers[layers.length - 2] > 1) layers[layers.length - 2]--;
+    initWeights();
+    updateStats();
+    drawNetwork();
+  };
+
+  window.nnToggleTrain = () => {
+    training = !training;
+    const btn = document.getElementById('train-toggle');
+    if (training) {
+      btn.textContent = '⏸ Pause Training';
+      btn.classList.add('active');
+      loop();
+    } else {
+      btn.textContent = '▶ Resume Training';
+      btn.classList.remove('active');
+      clearTimeout(animFrame);
+    }
+  };
+
+  window.nnReset = () => {
+    clearTimeout(animFrame);
+    layers = [2, 4, 2];
+    epoch = 0; loss = 1.0; acc = 50;
+    initWeights();
+    training = true;
+    document.getElementById('train-toggle').textContent = '⏸ Pause Training';
+    document.getElementById('train-toggle').classList.add('active');
+    updateStats();
+    drawNetwork();
+    loop();
+  };
+
+  window.nnComplete = () => {
+    clearTimeout(animFrame);
+    updateScore(200);
+    showResultsScreen(container, 'Neural Net Builder', 200,
+      'A neural network is just <strong>math stacked in layers</strong>. Each neuron computes a weighted sum of its inputs, applies an activation function, and passes the result forward. "Training" is just adjusting millions of those weights using backpropagation — a chain rule calculus trick — until the network gets better at its task. The architecture (how many layers, how many neurons) changes what kinds of patterns the network can learn.');
+  };
+}
+
+// ============================================================
+// GAME 5: AI HISTORY BLITZ
+// ============================================================
+function buildTimelineGame(container) {
+  const events = [
+    { icon: '🎮', title: 'DeepMind\'s AlphaGo defeats world champion Lee Sedol at the ancient game of Go — a game once thought AI couldn\'t crack.', clue: 'Lee Sedol cried. The world took notice. 4-1 to the machine.', year: 2016, options: [2012, 2014, 2016, 2018] },
+    { icon: '💬', title: 'ChatGPT launches and hits 1 million users in 5 days — the fastest product adoption in history.', clue: 'OpenAI. Conversational AI. The world collectively lost its mind.', year: 2022, options: [2020, 2021, 2022, 2023] },
+    { icon: '🖼️', title: 'DALL-E 2 is released, enabling photorealistic image generation from text prompts.', clue: 'Salvador Dalí + Wall-E. Type a sentence. Get a painting.', year: 2022, options: [2021, 2022, 2023, 2024] },
+    { icon: '🤖', title: 'Alan Turing publishes "Computing Machinery and Intelligence" — proposing the Turing Test.', clue: '"Can machines think?" The question that started everything. British genius, controversial legacy.', year: 1950, options: [1943, 1950, 1956, 1966] },
+    { icon: '🧬', title: 'AlphaFold 2 solves the protein folding problem — predicting 3D protein structures from amino acid sequences.', clue: 'Scientists called it "the greatest scientific achievement of the decade." It happened in a pandemic year.', year: 2020, options: [2018, 2019, 2020, 2021] },
+    { icon: '🧠', title: 'The term "Artificial Intelligence" is coined at the Dartmouth Conference — the field officially begins.', clue: 'John McCarthy. A New Hampshire conference. 8 weeks, 10 scientists, one new field.', year: 1956, options: [1950, 1953, 1956, 1959] },
+    { icon: '🚗', title: 'Google\'s self-driving car project (Waymo) drives over 1 million miles on public roads.', clue: 'The most miles any self-driving system had covered at the time. No major incidents.', year: 2015, options: [2013, 2015, 2017, 2019] },
+    { icon: '♟️', title: 'IBM\'s Deep Blue defeats world chess champion Garry Kasparov — the first time a machine beat a reigning world champion.', clue: 'Kasparov accused IBM of cheating. A rematch was arranged. IBM declined further play.', year: 1997, options: [1993, 1997, 2001, 2005] },
+    { icon: '🔥', title: 'The ImageNet Large Scale Visual Recognition Challenge — AlexNet\'s deep learning entry slashes error rates by 10%, triggering the modern AI boom.', clue: 'Before this moment: 26% error. After: 15%. The deep learning revolution begins here.', year: 2012, options: [2010, 2012, 2014, 2016] },
+    { icon: '🌍', title: 'GPT-4 is released — multimodal, capable of processing images and text, passing bar exams and medical licensing tests.', clue: 'It can read images. It passed the bar exam in the 90th percentile. It sparked regulatory hearings worldwide.', year: 2023, options: [2022, 2023, 2024, 2025] },
+  ];
+
+  let ei = 0;
+  let answered = false;
+  const results = [];
+
+  function renderEvent() {
+    if (ei >= events.length) {
+      const correct = results.filter(r => r).length;
+      showResultsScreen(container, 'AI History Blitz', 1000,
+        `AI history moves fast. In 70 years, we went from Turing asking "can machines think?" to machines writing code, generating images, and solving scientific mysteries. The acceleration is real — and it\'s accelerating further. <strong>Understanding this history helps you understand where AI is going and why decisions made today matter for tomorrow.</strong>`);
+      return;
+    }
+
+    const ev = events[ei];
+    answered = false;
+
+    const pips = events.map((_, i) => {
+      if (i < ei) return `<div class="streak-pip ${results[i] ? 'correct' : 'wrong'}"></div>`;
+      if (i === ei) return `<div class="streak-pip pulsing" style="background:var(--accent)"></div>`;
+      return `<div class="streak-pip"></div>`;
+    }).join('');
+
+    container.innerHTML = `
+      <div class="game-scene active timeline-game">
+        <div class="progress-bar"><div class="progress-fill" style="width:${(ei/events.length)*100}%"></div></div>
+        <div class="score-streak">${pips}</div>
+        <div class="event-card-big">
+          <div class="event-icon">${ev.icon}</div>
+          <div class="event-title">${ev.title}</div>
+          <div class="event-clue">💡 Clue: ${ev.clue}</div>
+          <div class="year-options">
+            ${ev.options.map(y => `
+              <button class="year-btn" id="yr-${y}" onclick="selectYear(${y})">${y}</button>
+            `).join('')}
+          </div>
+        </div>
+        <div id="tl-feedback" class="feedback-box"></div>
+        <div class="next-btn-wrap"><button class="btn-primary" id="next-tl-btn" style="display:none" onclick="nextEvent()">Next Event →</button></div>
+      </div>`;
+
+    // Quick select by keyboard
+    window.selectYear = (y) => {
+      if (answered) return;
+      answered = true;
+      const correct = y === ev.year;
+      results[ei] = correct;
+
+      ev.options.forEach(opt => {
+        const el = document.getElementById(`yr-${opt}`);
+        if (opt === ev.year) el.classList.add('correct');
+        else if (opt === y && !correct) el.classList.add('wrong');
+        el.disabled = true;
+      });
+
+      const pts = correct ? 100 : 0;
+      updateScore(pts);
+
+      const fb = document.getElementById('tl-feedback');
+      fb.className = `feedback-box ${correct ? 'correct' : 'wrong'}`;
+      fb.innerHTML = correct
+        ? `<strong>✓ ${ev.year} — Correct! +100 points</strong>`
+        : `<strong>✗ It was ${ev.year}.</strong> Off by ${Math.abs(y - ev.year)} year${Math.abs(y-ev.year)===1?'':'s'}.`;
+
+      document.getElementById('next-tl-btn').style.display = 'inline-block';
+    };
+
+    window.nextEvent = () => { ei++; renderEvent(); };
+  }
+
+  renderEvent();
+}
+</script>
+</body>
+</html>
